@@ -1,0 +1,349 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weather App</title>
+  <link rel="icon" type="image/png" href="Images/sunny icon.png" />
+  <link rel="apple-touch-icon" href="Images/sunny icon.png" />
+  <style>
+    :root {
+      --bg-image: url("Images/partly cloudy.jpg");
+      --glass: rgba(255, 255, 255, 0.20);
+      --glass-strong: rgba(255, 255, 255, 0.18);
+      --text: rgba(255, 255, 255, 0.95);
+      --muted: rgba(255, 255, 255, 0.78);
+      --shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, "Noto Sans", "Helvetica Neue", sans-serif;
+      color: var(--text);
+      background-image: var(--bg-image);
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 22px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(80% 60% at 50% 30%, rgba(0,0,0,.05), rgba(0,0,0,.35)),
+        linear-gradient(to bottom, rgba(0,0,0,.18), rgba(0,0,0,.36));
+      pointer-events: none;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 820px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .topbar {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .search {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: var(--glass);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(255,255,255,.18);
+    }
+
+    .search img { width: 18px; height: 18px; opacity: .9; }
+
+    .search input {
+      width: 100%;
+      border: 0;
+      outline: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 1rem;
+      letter-spacing: .2px;
+    }
+
+    .search input::placeholder { color: rgba(255,255,255,.70); }
+
+    .icon-button {
+      width: 48px;
+      height: 48px;
+      border: 0;
+      border-radius: 16px;
+      background: var(--glass);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(255,255,255,.18);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .icon-button img { width: 20px; height: 20px; opacity: .95; }
+
+    .status {
+      min-height: 22px;
+      margin: 8px 2px 0;
+      color: var(--muted);
+      font-size: .95rem;
+    }
+
+    .error { color: rgba(255, 225, 225, 0.96); font-weight: 650; }
+
+    .hero { padding: 6px 4px 12px; }
+
+    .city {
+      text-align: center;
+      font-size: 2.2rem;
+      font-weight: 650;
+      letter-spacing: .2px;
+      margin: 10px 0 2px;
+    }
+
+    .tempRow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin: 10px 0 4px;
+    }
+
+    .temp {
+      font-size: 6.4rem;
+      font-weight: 750;
+      line-height: 0.95;
+      margin: 0;
+    }
+
+    .wxIcon {
+      width: 64px;
+      height: 64px;
+      object-fit: contain;
+      filter: drop-shadow(0 8px 18px rgba(0,0,0,.25));
+      opacity: 0.98;
+    }
+
+    .condition {
+      text-align: center;
+      font-size: 1.5rem;
+      color: var(--muted);
+      margin: 0 0 4px;
+      text-transform: capitalize;
+    }
+
+    .hi-lo {
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      color: rgba(255,255,255,.82);
+      font-size: 1.05rem;
+      margin-top: 8px;
+    }
+
+    .panel {
+      position: relative;
+      border-radius: 18px;
+      background: var(--glass-strong);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,.18);
+      box-shadow: var(--shadow);
+      padding: 12px 12px 10px;
+    }
+
+    .panelTitle {
+      font-size: 1rem;
+      letter-spacing: .5px;
+      color: rgba(255,255,255,.86);
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 2px 2px 8px;
+    }
+
+    .panelTitle .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.7);
+      box-shadow: 0 0 0 3px rgba(255,255,255,.12);
+    }
+
+    .panelTitle .titleIcon {
+      width: 18px;
+      height: 18px;
+      object-fit: contain;
+      opacity: 0.95;
+      filter: drop-shadow(0 6px 12px rgba(0,0,0,.18));
+    }
+
+    .panelNext {
+      position: absolute;
+      right: 10px;
+      top: calc(50% + 6px);
+      transform: translateY(-50%);
+      width: 46px;
+      height: 40px;
+      border: 1px solid rgba(255,255,255,.18);
+      border-radius: 14px;
+      background: var(--glass-strong);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      cursor: pointer;
+      padding: 0;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 10px 26px rgba(0,0,0,.22);
+    }
+
+    .panelNext::before {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-right: 2px solid rgba(255,255,255,.92);
+      border-top: 2px solid rgba(255,255,255,.92);
+      transform: translateX(-1px) rotate(45deg);
+    }
+
+    .panelNext:hover { background: rgba(255,255,255,.22); }
+    .panelNext:active { background: rgba(255,255,255,.26); }
+    .panelNext:disabled { cursor: default; opacity: .55; }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .metric {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 12px;
+      border-radius: 14px;
+      background: rgba(0,0,0,.10);
+      border: 1px solid rgba(255,255,255,.12);
+    }
+
+    .metric img { width: 22px; height: 22px; opacity: .95; }
+    .metric .label { font-size: .9rem; color: rgba(255,255,255,.78); }
+    .metric .value { font-size: 1.05rem; font-weight: 650; margin-top: 2px; }
+
+    .stack { display: grid; gap: 28px; }
+
+    .forecastScroller {
+      overflow: hidden;
+      padding-bottom: 2px;
+    }
+
+    .forecastPages {
+      display: block;
+      width: 100%;
+    }
+
+    .forecastPage {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(72px, 1fr));
+      gap: 10px;
+      width: 100%;
+    }
+
+    .forecastItem {
+      border-radius: 14px;
+      background: rgba(0,0,0,.10);
+      border: 1px solid rgba(255,255,255,.12);
+      padding: 8px 8px;
+      text-align: center;
+    }
+
+    .forecastItem .t { font-size: .9rem; color: rgba(255,255,255,.86); margin-bottom: 6px; }
+    .forecastItem img { width: 26px; height: 26px; opacity: .98; }
+    .forecastItem .v { margin-top: 6px; font-size: 1.05rem; font-weight: 700; }
+
+    @media (max-width: 420px) {
+      .temp { font-size: 5.6rem; }
+      .city { font-size: 1.9rem; }
+      .wxIcon { width: 58px; height: 58px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app" aria-label="Weather app">
+    <div class="topbar">
+      <div class="search" role="search">
+        <img src="Images/search.png" alt="" />
+        <input id="city" type="text" placeholder="Search city" aria-label="City name" autocomplete="off" />
+      </div>
+      <button id="lookup" class="icon-button" aria-label="Get weather">
+        <img src="Images/search.png" alt="" />
+      </button>
+    </div>
+
+    <div id="status" class="status" aria-live="polite"></div>
+
+    <section id="card" style="display:none;" class="stack">
+      <div class="hero">
+        <div id="cityName" class="city">—</div>
+        <div class="tempRow">
+          <div id="temp" class="temp">--°</div>
+          <img id="conditionIcon" class="wxIcon" src="Images/cloudy icon.png" alt="" />
+        </div>
+        <div id="condition" class="condition">—</div>
+        <div class="hi-lo">
+          <div id="hi">H:--</div>
+          <div id="lo">L:--</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panelTitle">
+          <span class="dot"></span>
+          <img class="titleIcon" src="Images/cloudy icon.png" alt="" />
+          Today
+        </div>
+        <button id="todayNext" class="panelNext" aria-label="Next today forecast page"></button>
+        <div class="forecastScroller" aria-label="Today forecast">
+          <div id="todayForecast" class="forecastPages"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panelTitle">
+          <span class="dot"></span>
+          <img class="titleIcon" src="Images/cloudy icon.png" alt="" />
+          Month
+        </div>
+        <button id="monthNext" class="panelNext" aria-label="Next month forecast page"></button>
+        <div class="forecastScroller" aria-label="Month forecast">
+          <div id="monthForecast" class="forecastPages"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script src="weather-app.js"></script>
+</body>
+</html>
